@@ -88,7 +88,11 @@ yt-research discover <topic>
 ```
 If a creator returns zero uploads or a subtopic has zero candidates, report the
 gap and offer `--max-uploads` or `--candidates` (or `useSearchFallback: true` in
-`topic.yaml`).
+`topic.yaml`). For large legacy channels (>1,000 uploads), also consider a
+targeted `order=viewCount` search pass to surface older evergreen classics that
+fall outside the most recent uploads window, and verify didactic titles were not
+over-penalized by generic news exclude terms (e.g., "hoje" in "passo a passo
+para investir hoje").
 
 ### Stage 2 — Human Gate 1 (Shortlist Curation)
 Present `.cache/<topic>/shortlist.yaml` **one creator at a time** (publish date,
