@@ -1,7 +1,7 @@
 import type { ApprovedVideo, CostEstimate, TokenUsage, TopicConfig } from "./types";
 
 export const GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta";
-export const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash";
+export const DEFAULT_GEMINI_MODEL = "gemini-3.8-flash";
 export const DEFAULT_VIDEO_FPS = 0.2;
 export const DEFAULT_CHUNK_SECONDS = 2100; // 35 minutes
 export const DEFAULT_MAX_COST_USD = 5.0;
@@ -14,10 +14,21 @@ interface ModelPricing {
 }
 
 const MODEL_PRICING: Record<string, ModelPricing> = {
+  "gemini-3.8-flash": { inputPerMillionUsd: 0.75, audioInputPerMillionUsd: 0.75, outputPerMillionUsd: 3.75 },
+  "gemini-flash-latest": { inputPerMillionUsd: 0.75, audioInputPerMillionUsd: 0.75, outputPerMillionUsd: 3.75 },
+  "gemini-3.5-flash": { inputPerMillionUsd: 0.5, audioInputPerMillionUsd: 1.0, outputPerMillionUsd: 3.0 },
+  "gemini-3.5-flash-lite": { inputPerMillionUsd: 0.15, audioInputPerMillionUsd: 0.4, outputPerMillionUsd: 0.6 },
   "gemini-2.5-flash": { inputPerMillionUsd: 0.3, audioInputPerMillionUsd: 1.0, outputPerMillionUsd: 2.5 },
   "gemini-2.5-flash-lite": { inputPerMillionUsd: 0.1, audioInputPerMillionUsd: 0.3, outputPerMillionUsd: 0.4 },
   "gemini-2.5-pro": { inputPerMillionUsd: 1.25, audioInputPerMillionUsd: 1.25, outputPerMillionUsd: 10.0 },
 };
+
+export function buildTranscribeThinkingConfig(model: string): Record<string, unknown> {
+  if (/^gemini-2\.5/i.test(model)) {
+    return { thinkingBudget: 0 };
+  }
+  return { thinkingLevel: "low" };
+}
 
 export function getModelPricing(model: string): ModelPricing {
   return MODEL_PRICING[model] ?? { inputPerMillionUsd: 0.5, audioInputPerMillionUsd: 1.0, outputPerMillionUsd: 3.0 };
@@ -286,7 +297,7 @@ export async function transcribeVideo(
         },
       ],
       generationConfig: {
-        thinkingConfig: { thinkingBudget: 0 },
+        thinkingConfig: buildTranscribeThinkingConfig(model),
       },
     };
 

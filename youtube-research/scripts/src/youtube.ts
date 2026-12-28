@@ -201,7 +201,16 @@ export async function discoverTopicVideos(
       fetchFn,
     });
 
-    if (creator.useSearchFallback && config.subtopics.length > 0) {
+    if (creator.searchQueries && creator.searchQueries.length > 0) {
+      for (const query of creator.searchQueries) {
+        const byRel = await searchChannelVideos(channel.channelId, query, apiKey, {
+          maxResults: 25,
+          order: "relevance",
+          fetchFn,
+        });
+        ids.push(...byRel);
+      }
+    } else if (creator.useSearchFallback && config.subtopics.length > 0) {
       const topQuery = config.subtopics
         .slice(0, 4)
         .map((s) => s.keywords[0])

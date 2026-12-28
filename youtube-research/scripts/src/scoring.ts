@@ -42,6 +42,13 @@ export function scoreVideo(video: CatalogVideo, config: TopicConfig): ShortlistC
   const titleNorm = normalizeText(video.title);
   if (titleNorm.includes("#shorts") || titleNorm.includes("#short")) return null;
 
+  const creatorCfg = config.creators.find((c) => c.slug === video.creator);
+  if (creatorCfg?.mustMatchAny && creatorCfg.mustMatchAny.length > 0) {
+    const fullTextNorm = `${titleNorm}\n${normalizeText(video.description)}`;
+    const matchesHost = creatorCfg.mustMatchAny.some((term) => containsTerm(fullTextNorm, term));
+    if (!matchesHost) return null;
+  }
+
   const subtopics = tagSubtopics(video, config);
   if (config.subtopics.length > 0 && subtopics.length === 0) return null;
 

@@ -7,6 +7,8 @@ export interface CreatorConfig {
   channelId?: string;
   role: CreatorRole;
   useSearchFallback?: boolean;
+  searchQueries?: string[];
+  mustMatchAny?: string[];
 }
 
 export interface SubtopicConfig {
