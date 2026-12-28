@@ -30,4 +30,18 @@ A collection of agent skills by [@brunodesde1987](https://github.com/brunodesde1
   npx skills@latest use brunodesde1987/skills@modern-css
   ```
 
+## Research & Knowledge
+
+- **youtube-research** — Multi-video YouTube research workflow using official Google APIs only (YouTube Data API v3, Gemini API on public URLs, and Gemini Notebook API v1). Discovers didactic uploads, enforces shortlist & spend gates, transcribes and analyzes videos into structured Markdown, syncs dedicated Gemini Notebooks, compares creator philosophies, and distills the user's stance into a composed domain skill. Includes a zero-dependency Bun/TypeScript CLI under `scripts/`.
+
+  ```
+  npx skills@latest add brunodesde1987/skills/youtube-research
+  ```
+
+  To try it without installing:
+
+  ```
+  npx skills@latest use brunodesde1987/skills@youtube-research
+  ```
+
 The `skills` CLI needs Node.js 22.20 or later.
