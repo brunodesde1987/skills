@@ -20,8 +20,10 @@ Use **progressive disclosure** — one lean router skill + focused on-demand ref
 - **Paraphrased principles only:** Never copy verbatim transcript passages into any skill file.
 - **Verify numbers before baking them in:** Check any formula, limit, or threshold against the underlying transcript (`topics/<topic>/transcripts/`) and, for legal/tax figures, against current official sources.
 - **Two-layer separation (required when `topic.yaml` defines `regulatoryContext` or finance/macro sensitivity):**
-  - `SKILL.md` MUST enforce a mandatory **Step 1 (Current Context Check)** before applying **Step 2 (Timeless Fundamentals & User Philosophy)**.
+  - `SKILL.md` MUST enforce a mandatory **Step 1 (Current Context Check)** before applying **Step 2 (Timeless Fundamentals & User Philosophy)** for actionable evaluations (skipping live lookup for purely conceptual questions), with a clear offline fallback when web search is unavailable.
+  - Keep dated/mutable market facts (bank lists, spreads, illustrative tickers, active product parameters) isolated in a single dated snapshot module (e.g., `references/snapshot-mercado.md`), keeping timeless modules free of dated figures and brand endorsements.
   - For Brazilian personal finance (`investimentos`), include `references/cenario-macro.md` covering live Brazil & global indicators (Selic & Copom/Focus trend, IPCA, real Tesouro yields, fiscal risk, US Fed rates, FX/global sentiment) + active tax/CMN rules check.
+- **Self-contained & `agentskills.io` best practices:** Keep `SKILL.md` ≤ 500 lines with an imperative, user-intent `description` (≤ 1,024 chars, including everyday triggers and explicit out-of-scope negatives); never use relative links that escape outside the skill folder (`../../../../`); bundle deterministic executable scripts in `scripts/` for error-prone math (e.g., compounded tax/equivalence calculations) instead of relying on mental arithmetic; and use plain-text formulas (not LaTeX `$$...$$`) for terminal readability.
 - **Incremental waves:** When a new topic (e.g., `fiis`, `etfs`) or wave is added to an existing `<domain>` skill, update `SKILL.md`'s router and add/revise only the affected `references/<topic>/` files rather than rewriting unrelated modules.
 
 ## Pass 5 — Mandatory Final Skill Review (Claude Fable 5.2, Effort Medium)

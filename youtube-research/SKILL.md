@@ -102,22 +102,32 @@ collaborations appearing under two creators. After explicit user approval, write
 `topics/<topic>/shortlist-approved.yaml` (without `viewCount` or descriptions).
 
 ### Stage 3 — Transcribe & Analyze (Human Gate 2: Spend Approval)
-1. Run dry-run and report video count, total hours, and estimated USD:
+1. Run dry-run and report video count, total hours, and estimated USD (recommend `--only-transcripts` on `gemini-3.8-flash` when doing Stage 3b notes in the host agent to conserve API credits):
    ```bash
-   yt-research analyze <topic> --dry-run
+   yt-research analyze <topic> --only-transcripts --dry-run
    ```
 2. **STOP.** Ask the user explicitly: *"Approve ~$X USD for N videos?"* In a
    non-interactive turn, stop and wait. For a new topic, offer a cheap smoke run
-   first (`--limit 2`).
-3. Run with `--max-cost` set to the exact approved amount (re-run dry-run and
-   re-ask if shortlist, `--model`, or `--fps` changes):
+   first (`--limit 2`) and verify: `finishReason == STOP`, monotonic timestamps
+   ending within ~60s of real duration, `[tela: ...]` notes capturing slides or
+   tables, coherent numbers/rates, and real cost extrapolated to the full batch.
+3. Run with `--max-cost` set to an approved ceiling (re-run dry-run and re-ask
+   if shortlist, `--model`, or `--fps` changes):
    ```bash
-   yt-research analyze <topic> --max-cost <APPROVED_USD> > .cache/<topic>/analyze.log 2>&1
+   yt-research analyze <topic> --only-transcripts --max-cost <APPROVED_USD> > .cache/<topic>/analyze.log 2>&1
    tail -n 30 .cache/<topic>/analyze.log
    ```
 4. Verify completion by comparing transcript and `decisoes.md` counts against
-   `shortlist-approved.yaml`. Retry transient failures once with `--video <ID>`
-   (re-confirming spend if needed), then report any skipped/failed videos.
+   `shortlist-approved.yaml`:
+   - Retry transient errors (e.g., `HTTP 429` / `5xx`) once with `--video <ID>`.
+   - If any videos fail verbatim transcription with `finishReason="RECITATION"`,
+     do **not** try to bypass copyright/recitation filters; instead run
+     `yt-research analyze <topic> --direct-notes --dry-run` (re-confirming spend
+     if needed) and `yt-research analyze <topic> --direct-notes --max-cost <USD>`
+     to extract original paraphrased `notas.md` + `decisoes.md` directly from
+     the public YouTube URLs (automatically skipping videos that already have
+     local transcripts).
+   - Report any remaining skipped/failed videos.
 
 ### Stage 4 — Dedicated Gemini Notebook Sync
 ```bash
@@ -125,6 +135,9 @@ yt-research notebook sync <topic> --dry-run
 yt-research notebook sync <topic>
 ```
 Check the dry-run count against Gemini Notebook source caps before syncing.
+Note that `POST /sources` enforces roughly ~20 requests/minute — for topics with
+>20 URLs, wait ~60s after an `HTTP 429` and re-run the same command (sync is
+idempotent and skips already-added URLs).
 Re-run after Stage 5 Pass 2 to upload `criadores/*.md` and `comparativo.md`
 (pass `--update-notes` only when previously synced syntheses changed).
 

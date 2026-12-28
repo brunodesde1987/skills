@@ -34,6 +34,22 @@ yt-research cache prune <topic>     # removes expired .cache/ files; leaves topi
 yt-research cache refresh <topic>   # re-fetches live YouTube API snapshot and checks approved videos
 ```
 
-## Gemini Notebook Source Caps or Outdated Syntheses
+## Gemini Notebook Source Caps, Rate Limits, or Outdated Syntheses
 - Each topic uses its own dedicated Notebook (`topic.yaml` → `notebook.title`) so multi-topic studies stay well below per-notebook source limits.
+- **Per-minute rate limit (`HTTP 429 RESOURCE_EXHAUSTED`):** `POST /notebooks/{id}/sources` enforces roughly ~20 source creations per minute. When syncing >20 URLs, the first ~20 succeed and are recorded in `topics/<topic>/notebook-sync.json`. Wait ~60 seconds and re-run `yt-research notebook sync <topic>` — it skips already-synced URLs and finishes the remainder cleanly.
 - `notebook.googleapis.com/v1` has no `sources.delete` method. Passing `--update-notes` appends a dated snapshot (`[YYYY-MM-DD] ...`) and prints the previous source's `displayName` so you can remove the old version in `notebook.google.com` if desired.
+
+## Gemini API `finishReason="RECITATION"` on Verbatim Transcription
+Popular/indexed YouTube videos occasionally trigger Gemini's anti-recitation filter when asked for a full word-for-word transcription (`--only-transcripts`). Do **not** try to work around the filter to force verbatim copying. Instead, use `--direct-notes`:
+```bash
+yt-research analyze <topic> --direct-notes --dry-run
+yt-research analyze <topic> --direct-notes --max-cost <APPROVED_USD>
+```
+Without `--video`, `--direct-notes` automatically skips videos that already have a local transcript (or notes) and generates original paraphrased `notas.md` + `decisoes.md` (with `[MM:SS]` timestamps and `[tela: ...]` visual metrics) directly from the public YouTube URLs.
+
+## Gemini API `HTTP 429` (Monthly Spending Cap / Burst Throttle)
+If a long batch encounters `Your project is temporarily rate-limited to prevent exceeding its monthly spending cap`, the CLI isolates the error and continues remaining videos. Retry the failed video with `--video <ID>`, and check the project's monthly spend cap in Google AI Studio / Cloud Billing before launching larger batches.
+
+## Model Selection Notes (Why Multimodal Flash over Audio-Only / Notebook-Only)
+- **Why not Gemini Notebook alone:** `notebook.googleapis.com/v1` is append-only (`create`/`get`/`list` sources); it exposes neither transcript export nor chat endpoints, and ingests captions rather than visual slides/tables.
+- **Why not `gemini-transcribe-1`:** Dedicated ASR models require uploaded audio files (which would require downloading YouTube audio, violating YouTube ToS), are audio-only (missing tables, slides, and simulators), and cost more per token than multimodal `gemini-3.8-flash` (`fps=0.2`, `thinkingLevel: "low"`).

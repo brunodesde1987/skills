@@ -28,7 +28,8 @@ Usage:
   yt-research discover <topic> [--max-uploads 350] [--candidates 25]
   yt-research analyze <topic> [--dry-run] [--max-cost 5.00] [--creator SLUG]
                               [--video ID] [--limit N] [--only-transcripts]
-                              [--only-notes] [--force] [--model ${DEFAULT_GEMINI_MODEL}] [--fps ${DEFAULT_VIDEO_FPS}]
+                              [--only-notes] [--direct-notes] [--force]
+                              [--model ${DEFAULT_GEMINI_MODEL}] [--fps ${DEFAULT_VIDEO_FPS}]
   yt-research notebook sync <topic> [--update-notes] [--dry-run] [--project <GCP_PROJECT_ID>]
   yt-research cache status <topic>
   yt-research cache prune <topic> [--all]
@@ -138,6 +139,7 @@ export async function runCli(argv: string[], overrides: Partial<CliDeps> = {}): 
           limit: { type: "string" },
           "only-transcripts": { type: "boolean" },
           "only-notes": { type: "boolean" },
+          "direct-notes": { type: "boolean" },
           force: { type: "boolean" },
           model: { type: "string" },
           fps: { type: "string" },
@@ -145,6 +147,10 @@ export async function runCli(argv: string[], overrides: Partial<CliDeps> = {}): 
         strict: true,
         allowPositionals: false,
       });
+
+      if (values["direct-notes"] && (values["only-transcripts"] || values["only-notes"])) {
+        throw new Error("--direct-notes cannot be combined with --only-transcripts or --only-notes.");
+      }
 
       const apiKey = values["dry-run"] ? "" : deps.getGeminiApiKey();
       const report = await analyzeTopic(deps.cwd, arg1, apiKey, {
@@ -155,6 +161,7 @@ export async function runCli(argv: string[], overrides: Partial<CliDeps> = {}): 
         limit: parseNumberFlag(values.limit, "limit"),
         onlyTranscripts: Boolean(values["only-transcripts"]),
         onlyNotes: Boolean(values["only-notes"]),
+        directNotes: Boolean(values["direct-notes"]),
         force: Boolean(values.force),
         model: values.model,
         fps: parseNumberFlag(values.fps, "fps"),
